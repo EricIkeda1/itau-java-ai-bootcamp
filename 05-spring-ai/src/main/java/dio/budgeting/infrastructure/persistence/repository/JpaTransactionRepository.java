@@ -7,6 +7,7 @@ import dio.budgeting.infrastructure.persistence.entity.TransactionEntity;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.stream.StreamSupport;
 
 @Repository
 public class JpaTransactionRepository implements TransactionRepository {
@@ -32,8 +33,7 @@ public class JpaTransactionRepository implements TransactionRepository {
 
     @Override
     public List<Transaction> findAll() {
-        return transactionEntityRepository.findAll()
-                .stream()
+        return StreamSupport.stream(transactionEntityRepository.findAll().spliterator(), false)
                 .map(TransactionEntity::toDomain)
                 .toList();
     }
