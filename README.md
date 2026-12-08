@@ -1,136 +1,215 @@
 # DIO Spring Boot Learning Track
 
-This repository contains a DIO Spring Boot learning track organized as incremental modules.
+Repositório de estudos e projetos práticos da trilha de Spring Boot da DIO. A trilha está organizada em módulos progressivos, desde fundamentos de domínio até APIs REST, persistência, segurança, integração entre serviços e inteligência artificial.
 
-The track starts with architecture foundations and progressively moves through web APIs, data access, security, service integration, and AI-enabled workflows.
+## Projeto em destaque: Budgeting API com Spring AI
 
-<img width="2752" height="1536" alt="unnamed" src="https://github.com/user-attachments/assets/a7bcbe19-4d0c-4395-8696-8c64be22764f" />
+O projeto final da trilha é uma API inteligente de controle financeiro desenvolvida com **Java, Spring Boot e Spring AI**. Ela permite registrar e consultar transações financeiras por endpoints REST e também por comandos de voz.
 
-## Modules
+O fluxo de voz recebe um arquivo de áudio, converte a fala em texto, interpreta a solicitação com um modelo de IA, utiliza *tool calling* para executar operações reais da aplicação e transforma a resposta em áudio MP3.
 
-- [`00-domain-driven-design`](00-domain-driven-design/README.md)  
-  DDD foundations with a catalog domain and no web layer.
-- [`01-spring-web`](01-spring-web/README.md)  
-  REST API design with Spring Web and API documentation with Spring REST Docs.
-- [`02-spring-data`](02-spring-data/README.md)  
-  Data access in a multi-context application using MySQL, MongoDB, Redis, and PostgreSQL.
-- [`03-spring-security`](03-spring-security/README.md)  
-  Authentication and authorization with Spring Security in a proposal management API.
-- [`04-spring-cloud-openfeign`](04-spring-cloud-openfeign/README.md)  
-  External service integration (KYC/AML) using Spring Cloud OpenFeign and resilience patterns.
-- [`05-spring-ai`](05-spring-ai/README.md)  
-  Final project using Spring AI for speech-to-text, tool calling, and text-to-speech.
+Além das funcionalidades originais, implementei uma evolução na API para permitir a atualização de transações e manter informações de auditoria.
 
-## Recommended Study Order
+### O que a aplicação faz
 
-1. [`00-domain-driven-design`](00-domain-driven-design/README.md)
-2. [`01-spring-web`](01-spring-web/README.md)
-3. [`02-spring-data`](02-spring-data/README.md)
-4. [`03-spring-security`](03-spring-security/README.md)
-5. [`04-spring-cloud-openfeign`](04-spring-cloud-openfeign/README.md)
-6. [`05-spring-ai`](05-spring-ai/README.md)
+- Cadastra despesas com descrição, categoria e valor.
+- Consulta transações por categoria.
+- Apresenta um resumo financeiro com quantidade de registros, total gasto e valores por categoria.
+- Recebe comandos em áudio e utiliza IA para interpretar solicitações financeiras.
+- Executa operações da aplicação por meio de ferramentas (*tool calling*), sem deixar o modelo inventar os dados financeiros.
+- Converte a resposta do assistente em áudio MP3.
+- Atualiza transações existentes e registra as datas de criação e atualização.
 
----
+### Tecnologias utilizadas
 
-## Shared Architecture Guide
+- Java 25
+- Spring Boot 4
+- Spring AI 2.0.0-M4
+- Gradle
+- Spring Web
+- Spring Data JPA e Hibernate
+- MySQL 9
+- Docker Compose
+- OpenAI API: GPT-4o-mini, Whisper-1 e GPT-4o-mini-TTS
+- JUnit 5 e Mockito
 
-The sections below consolidate architecture topics that are intentionally reused across modules.
+### Arquitetura
 
-### DDD Layered Architecture
-
-Most modules follow the same conceptual split:
+O código segue uma separação em camadas inspirada em DDD e Clean Architecture:
 
 ```text
-domain/          -> business model, invariants, contracts
-application/     -> use cases, orchestration, application policies
-infrastructure/  -> adapters (HTTP, persistence, external clients, framework glue)
+domain/          -> entidades, regras de negócio e contratos
+application/     -> casos de uso, validações e orquestração
+infrastructure/  -> API REST, integração com IA e persistência
 ```
 
-Why this matters:
+Os casos de uso concentram as operações financeiras e são reutilizados tanto pelos endpoints REST quanto pelas ferramentas disponibilizadas ao assistente de IA.
 
-- `domain` stays focused on business language and rules, not framework details.
-- `application` coordinates domain behavior for specific user/business actions.
-- `infrastructure` can change (database, web transport, external APIs) without forcing core business rewrites.
+### Melhoria implementada no desafio
 
-This separation reduces coupling and supports long-term maintainability.
+Além do fluxo de cadastro, consulta e interação por voz, implementei uma evolução para o gerenciamento e a auditoria das transações:
 
-### Java Class vs Java Record in Domain Modeling
+- Inclusão dos campos `createdAt` e `updatedAt` para registrar quando uma transação foi criada e modificada.
+- Novo endpoint `PUT /transactions/{id}` para atualizar uma transação existente.
+- Busca de transações por identificador no contrato e na implementação do repositório.
+- Retorno HTTP 404 quando a transação solicitada não é encontrada.
+- Validação dos dados enviados na atualização.
+- Inclusão das datas de auditoria nas respostas da API.
+- Testes automatizados para o caso de uso de atualização.
 
-A practical guideline used across the track:
+A data de criação é preservada durante a atualização, enquanto a data de modificação é atualizada.
 
-- Use `class` for entities/aggregates that have identity and may evolve behavior over time.
-- Use `record` for immutable value objects and DTO-style transport models.
+## Como executar
 
-Design trade-offs:
+### Pré-requisitos
 
-- `class` supports richer lifecycle behavior and controlled mutation.
-- `record` reduces boilerplate and makes immutability explicit.
+- JDK 25 instalado.
+- Docker Desktop instalado e em execução.
+- Chave da API da OpenAI com acesso aos modelos utilizados.
 
-This distinction improves code intent and keeps domain concepts clearer.
+### 1. Clone o repositório
 
-### Strong Typed Identifiers
-
-Instead of passing raw primitives (`UUID`, `String`) everywhere, modules wrap identifiers in explicit types such as `BookId`, `TaskId`, `ProposalId`, and `TransactionId`.
-
-Benefits:
-
-- Better compile-time safety (fewer accidental ID mix-ups).
-- More expressive signatures (`findById(TaskId id)` communicates intent).
-- Cleaner evolution path for ID rules and validation.
-
-### Repository Pattern
-
-The repository contract belongs to the business side, while technology-specific implementations stay in infrastructure.
-
-Pattern used in this repository:
-
-- Domain contract: `XxxRepository` in `domain/`.
-- Adapter implementation: JPA/in-memory/etc. in `infrastructure/`.
-
-Architectural impact:
-
-- Business logic depends on abstractions, not persistence frameworks.
-- Switching storage technology becomes an adapter change, not a domain rewrite.
-- Unit testing use cases becomes simpler with fake/mock repositories.
-
-### Use Cases and Clean Architecture
-
-Each use case models one business capability (for example, create task, list proposals, analyze company risk).
-
-Common flow:
-
-1. Controller/listener receives an external request.
-2. It calls one application use case.
-3. The use case orchestrates domain objects and repository/gateway contracts.
-4. Infrastructure adapters handle persistence or external integrations.
-
-Why this is important:
-
-- Strong single-responsibility boundaries.
-- Easier testability and refactoring.
-- Better readability of business workflows.
-
-### Docker Compose Support in Development
-
-Several modules include `compose.yml` and Spring Boot Docker Compose support.
-
-Typical local development role:
-
-- Start required infra services (database/cache/message dependencies).
-- Keep local setup reproducible for all students.
-- Reduce onboarding friction by standardizing environment dependencies.
-
-Note: exact behavior can vary by module configuration and runtime profile.
-
----
-
-## Quick Start
-
-Choose a module and run its local instructions:
-
-```bash
-cd 01-spring-web
-./gradlew test
+```powershell
+git clone https://github.com/EricIkeda1/itau-java-ai-bootcamp.git
+cd itau-java-ai-bootcamp
 ```
 
-For module-specific details, always check each module README from the links above.
+### 2. Acesse o projeto Spring AI
+
+```powershell
+cd .\05-spring-ai
+```
+
+### 3. Configure a chave da OpenAI
+
+No PowerShell, configure a variável de ambiente para a sessão atual:
+
+```powershell
+$env:OPENAI_API_KEY = "SUA_CHAVE_OPENAI"
+```
+
+Não compartilhe sua chave e não a salve em arquivos versionados.
+
+### 4. Inicie o banco de dados
+
+```powershell
+docker compose up -d
+docker compose ps
+```
+
+O Docker Compose disponibiliza o MySQL na porta `3307` do computador. A aplicação utiliza o banco `transaction`. Para outro ambiente, é possível configurar `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`.
+
+### 5. Execute os testes
+
+```powershell
+.\gradlew.bat clean test
+```
+
+### 6. Inicie a aplicação
+
+```powershell
+.\gradlew.bat bootRun
+```
+
+Após a inicialização, a API estará disponível em:
+
+`http://localhost:8080`
+
+## Como testar o fluxo principal
+
+Os exemplos abaixo consideram a API em execução local.
+
+### Cadastrar uma transação
+
+Requisição: `POST /transactions`
+
+Exemplo de corpo JSON:
+
+```json
+{
+  "description": "Compras no mercado",
+  "category": "GROCERIES",
+  "amount": 2590
+}
+```
+
+O valor é informado em centavos: `2590` representa R$ 25,90. As categorias disponíveis são `GROCERIES`, `PHARMA` e `AUTO`.
+
+### Consultar transações por categoria
+
+`GET /transactions/GROCERIES`
+
+### Consultar o resumo financeiro
+
+`GET /transactions/summary`
+
+A resposta apresenta a quantidade de transações, o valor total e os valores agrupados por categoria.
+
+### Atualizar uma transação
+
+Utilize o identificador retornado no cadastro:
+
+`PUT /transactions/{id}`
+
+Exemplo de corpo JSON:
+
+```json
+{
+  "description": "Compras do mês no mercado",
+  "category": "GROCERIES",
+  "amount": 2890
+}
+```
+
+A resposta inclui `createdAt` e `updatedAt`. Se o identificador não existir, a API retorna HTTP 404.
+
+### Enviar um comando por áudio
+
+O endpoint `POST /transactions/ai` recebe um arquivo de áudio no campo multipart `file` e retorna um arquivo MP3 com a resposta do assistente.
+
+Exemplo no PowerShell, usando um arquivo de áudio local:
+
+```powershell
+curl.exe -X POST "http://localhost:8080/transactions/ai" `
+  -F "file=@C:\temp\teste-transacao.mp3" `
+  --output "C:\temp\resposta.mp3"
+```
+
+O áudio deve conter uma solicitação em português, como registrar uma despesa ou consultar gastos. O assistente transcreve e interpreta a fala, aciona as ferramentas disponíveis quando necessário e gera uma resposta em áudio.
+
+## Testes
+
+Os testes automatizados são executados com Gradle:
+
+```powershell
+.\gradlew.bat clean test
+```
+
+A suíte inclui testes unitários para regras de cadastro, cálculo do resumo financeiro e atualização de transações. O teste de contexto utiliza uma chave fictícia para inicializar o Spring sem depender de uma chamada real à OpenAI.
+
+## O que aprendi durante o desafio
+
+- Como integrar modelos de linguagem a uma aplicação Spring Boot com Spring AI.
+- Como trabalhar com transcrição de áudio e geração de fala.
+- Como utilizar *tool calling* para conectar a IA aos casos de uso reais da aplicação.
+- Como organizar responsabilidades entre domínio, aplicação e infraestrutura.
+- Como persistir dados com Spring Data JPA, Hibernate e MySQL.
+- Como implementar validações, tratamento de erros HTTP e testes automatizados.
+- Como utilizar Docker Compose e variáveis de ambiente para configurar dependências.
+- Como evoluir uma API existente com atualização de recursos e campos de auditoria.
+
+## Módulos da trilha
+
+- [00 - Domain Driven Design](00-domain-driven-design/README.md) — fundamentos de DDD e modelagem de domínio.
+- [01 - Spring Web](01-spring-web/README.md) — APIs REST com Spring Web e documentação.
+- [02 - Spring Data](02-spring-data/README.md) — persistência e integração com bancos de dados.
+- [03 - Spring Security](03-spring-security/README.md) — autenticação e autorização.
+- [04 - Spring Cloud OpenFeign](04-spring-cloud-openfeign/README.md) — integração com serviços externos.
+- [05 - Spring AI](05-spring-ai/README.md) — projeto de controle financeiro com IA, áudio e *tool calling*.
+
+## Referências
+
+- [Spring Boot — documentação oficial](https://docs.spring.io/spring-boot/index.html)
+- [Spring AI — documentação oficial](https://docs.spring.io/spring-ai/reference/index.html)
+- [OpenAI Platform](https://platform.openai.com/)
+- [Projeto base da trilha DIO](https://github.com/digitalinnovationone/dio-spring-boot-learning-track)
