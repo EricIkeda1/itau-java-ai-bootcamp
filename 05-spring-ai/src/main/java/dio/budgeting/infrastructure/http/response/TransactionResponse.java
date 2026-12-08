@@ -2,8 +2,12 @@ package dio.budgeting.infrastructure.http.response;
 
 import dio.budgeting.application.output.TransactionOutput;
 
-public record TransactionResponse(String id, String category, String description, double amount) {
+import java.time.Instant;
+
+public record TransactionResponse(String id, String category, String description, double amount,
+                                  Instant createdAt, Instant updatedAt) {
     public static TransactionResponse from(TransactionOutput output) {
-        return new TransactionResponse(output.id(), output.category(), output.description(), output.value());
+        return new TransactionResponse(output.id(), output.category(), output.description(),
+                output.value(), output.createdAt(), output.updatedAt());
     }
 }

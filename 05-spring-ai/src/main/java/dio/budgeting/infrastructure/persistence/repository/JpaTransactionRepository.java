@@ -2,11 +2,13 @@ package dio.budgeting.infrastructure.persistence.repository;
 
 import dio.budgeting.domain.Category;
 import dio.budgeting.domain.Transaction;
+import dio.budgeting.domain.TransactionId;
 import dio.budgeting.domain.TransactionRepository;
 import dio.budgeting.infrastructure.persistence.entity.TransactionEntity;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.StreamSupport;
 
 @Repository
@@ -21,6 +23,12 @@ public class JpaTransactionRepository implements TransactionRepository {
     public Transaction save(Transaction transaction) {
         var entity = TransactionEntity.from(transaction);
         return transactionEntityRepository.save(entity).toDomain();
+    }
+
+    @Override
+    public Optional<Transaction> findById(TransactionId id) {
+        return transactionEntityRepository.findById(id.uuid())
+                .map(TransactionEntity::toDomain);
     }
 
     @Override

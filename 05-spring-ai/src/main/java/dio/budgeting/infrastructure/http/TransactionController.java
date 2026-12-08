@@ -3,9 +3,11 @@ package dio.budgeting.infrastructure.http;
 import dio.budgeting.application.GetSpendingSummaryUseCase;
 import dio.budgeting.application.ListTransactionsByCategoryUseCase;
 import dio.budgeting.application.PersistTransactionUseCase;
+import dio.budgeting.application.UpdateTransactionUseCase;
 import dio.budgeting.application.output.SpendingSummaryOutput;
 import dio.budgeting.domain.Category;
 import dio.budgeting.infrastructure.http.request.TransactionRequest;
+import dio.budgeting.infrastructure.http.request.UpdateTransactionRequest;
 import dio.budgeting.infrastructure.http.response.TransactionResponse;
 import org.springframework.ai.audio.transcription.TranscriptionModel;
 import org.springframework.ai.audio.tts.TextToSpeechModel;
@@ -27,6 +29,7 @@ public class TransactionController {
     private final PersistTransactionUseCase persistTransactionUseCase;
     private final ListTransactionsByCategoryUseCase listTransactionsByCategoryUseCase;
     private final GetSpendingSummaryUseCase getSpendingSummaryUseCase;
+    private final UpdateTransactionUseCase updateTransactionUseCase;
     private final TranscriptionModel transcriptionModel;
     private final ChatClient chatClient;
     private final TextToSpeechModel textToSpeechModel;
@@ -34,6 +37,7 @@ public class TransactionController {
     public TransactionController(PersistTransactionUseCase persistTransactionUseCase,
                                  ListTransactionsByCategoryUseCase listTransactionsByCategoryUseCase,
                                  GetSpendingSummaryUseCase getSpendingSummaryUseCase,
+                                 UpdateTransactionUseCase updateTransactionUseCase,
                                  TranscriptionModel transcriptionModel,
                                  @Value("classpath:prompts/system-message.st") Resource systemPrompt,
                                  ChatClient.Builder chatClientBuilder,
@@ -41,6 +45,7 @@ public class TransactionController {
         this.persistTransactionUseCase = persistTransactionUseCase;
         this.listTransactionsByCategoryUseCase = listTransactionsByCategoryUseCase;
         this.getSpendingSummaryUseCase = getSpendingSummaryUseCase;
+        this.updateTransactionUseCase = updateTransactionUseCase;
         this.transcriptionModel = transcriptionModel;
         this.chatClient = chatClientBuilder
                 .defaultSystem(systemPrompt.getContentAsString(Charset.defaultCharset()))
@@ -55,6 +60,12 @@ public class TransactionController {
     public TransactionResponse createTransaction(@RequestBody TransactionRequest request) {
         var transaction = persistTransactionUseCase.execute(request.toInput());
         return TransactionResponse.from(transaction);
+    }
+
+    @PutMapping("/{id}")
+    public TransactionResponse updateTransaction(@PathVariable String id,
+                                                 @RequestBody UpdateTransactionRequest request) {
+        return TransactionResponse.from(updateTransactionUseCase.execute(id, request.toInput()));
     }
 
     @GetMapping("/{category}")
