@@ -214,65 +214,35 @@ A suíte inclui testes unitários para regras de cadastro, cálculo do resumo fi
 - [OpenAI Platform](https://platform.openai.com/)
 - [Projeto base da trilha DIO](https://github.com/digitalinnovationone/dio-spring-boot-learning-track)
 
+## Demonstração da aplicação
 
-## Evidências de execução
+Abaixo estão os registros da execução local, organizados na sequência do fluxo: inicialização do banco de dados, cadastro de uma transação e consulta do resumo financeiro.
 
-A implementação foi executada localmente com a API Spring Boot e o MySQL inicializado pelo Docker Desktop. Os testes manuais demonstram o fluxo de cadastro e a consulta consolidada das transações.
+### 1. Banco de dados no Docker Desktop
 
-### Banco de dados com Docker
+O container MySQL está em execução e pronto para receber conexões. A aplicação utiliza a porta `3307` do host.
 
-O serviço `database` utiliza a imagem `mysql:9.6` e fica disponível na porta `3307` do host. Nos logs do container, o MySQL informa que está pronto para aceitar conexões.
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/cd02f614-e72f-43a2-a729-909dda04924c" alt="Docker Desktop com o container MySQL em execução" width="100%" />
+</p>
+<p align="center"><em>MySQL 9.6 iniciado pelo Docker Compose.</em></p>
 
-Para iniciar e acompanhar o serviço:
+### 2. Cadastro de uma transação
 
-```powershell
-docker compose up -d
-docker compose ps
-docker compose logs -f database
-```
+Foi realizado um cadastro pelo endpoint `POST /transactions`, enviando a descrição, a categoria e o valor. A resposta confirma a criação do registro e apresenta seu identificador e as datas de auditoria.
 
-### Cadastro de transação
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/b1507ce0-2089-4090-9d57-b9c77f00bd5a" alt="Requisição POST para cadastrar uma transação e resposta da API" width="100%" />
+</p>
+<p align="center"><em>Cadastro de uma despesa pela API REST utilizando PowerShell.</em></p>
 
-Foi validado o cadastro pelo endpoint `POST /transactions`, enviando um JSON com descrição, categoria e valor:
+### 3. Consulta do resumo financeiro
 
-```powershell
-$body = @{
-    description = "Compras no mercado"
-    category = "GROCERIES"
-    amount = 2590
-} | ConvertTo-Json
+A rota `GET /transactions/summary` retorna a quantidade de transações, o valor total e os valores agrupados por categoria.
 
-$resposta = Invoke-RestMethod `
-    -Uri "http://localhost:8080/transactions" `
-    -Method Post `
-    -ContentType "application/json" `
-    -Body $body
-```
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/10fb5560-42db-489d-a149-8b5c8e1d64ac" alt="Resposta JSON do endpoint de resumo financeiro" width="100%" />
+</p>
+<p align="center"><em>Resumo financeiro retornado pela API.</em></p>
 
-A API retornou o identificador da transação, a categoria, a descrição, o valor persistido e as datas `createdAt` e `updatedAt`. No retorno observado, o valor foi apresentado como `25.9` (R$ 25,90).
-
-### Resumo financeiro
-
-A consulta `GET /transactions/summary` foi executada com sucesso e retornou os seguintes dados no teste:
-
-| Campo | Resultado |
-| --- | ---: |
-| Quantidade de transações | 3 |
-| Valor total | 77,7 |
-| GROCERIES | 77,7 |
-
-Exemplo de chamada:
-
-```powershell
-Invoke-RestMethod `
-    -Uri "http://localhost:8080/transactions/summary" `
-    -Method Get |
-    ConvertTo-Json -Depth 5
-```
-
-Essas verificações demonstram a comunicação entre a API Spring Boot e o MySQL em container, além do funcionamento dos endpoints de cadastro e consolidação financeira.
-
-<img width="1919" height="1026" alt="Imagem docker" src="https://github.com/user-attachments/assets/cd02f614-e72f-43a2-a729-909dda04924c" />
-<img width="1570" height="617" alt="cadastro-transacao" src="https://github.com/user-attachments/assets/b1507ce0-2089-4090-9d57-b9c77f00bd5a" />
-<img width="835" height="225" alt="resumo financeiro" src="https://github.com/user-attachments/assets/10fb5560-42db-489d-a149-8b5c8e1d64ac" />
-
+As evidências mostram o funcionamento integrado do banco MySQL com a API Spring Boot e a execução dos endpoints de cadastro e consulta.
