@@ -271,3 +271,8 @@ Invoke-RestMethod `
 ```
 
 Essas verificações demonstram a comunicação entre a API Spring Boot e o MySQL em container, além do funcionamento dos endpoints de cadastro e consolidação financeira.
+
+<img width="1919" height="1026" alt="Imagem docker" src="https://github.com/user-attachments/assets/cd02f614-e72f-43a2-a729-909dda04924c" />
+<img width="1570" height="617" alt="cadastro-transacao" src="https://github.com/user-attachments/assets/b1507ce0-2089-4090-9d57-b9c77f00bd5a" />
+<img width="835" height="225" alt="resumo financeiro" src="https://github.com/user-attachments/assets/10fb5560-42db-489d-a149-8b5c8e1d64ac" />
+
