@@ -213,3 +213,61 @@ A suíte inclui testes unitários para regras de cadastro, cálculo do resumo fi
 - [Spring AI - documentação oficial](https://docs.spring.io/spring-ai/reference/index.html)
 - [OpenAI Platform](https://platform.openai.com/)
 - [Projeto base da trilha DIO](https://github.com/digitalinnovationone/dio-spring-boot-learning-track)
+
+
+## Evidências de execução
+
+A implementação foi executada localmente com a API Spring Boot e o MySQL inicializado pelo Docker Desktop. Os testes manuais demonstram o fluxo de cadastro e a consulta consolidada das transações.
+
+### Banco de dados com Docker
+
+O serviço `database` utiliza a imagem `mysql:9.6` e fica disponível na porta `3307` do host. Nos logs do container, o MySQL informa que está pronto para aceitar conexões.
+
+Para iniciar e acompanhar o serviço:
+
+```powershell
+docker compose up -d
+docker compose ps
+docker compose logs -f database
+```
+
+### Cadastro de transação
+
+Foi validado o cadastro pelo endpoint `POST /transactions`, enviando um JSON com descrição, categoria e valor:
+
+```powershell
+$body = @{
+    description = "Compras no mercado"
+    category = "GROCERIES"
+    amount = 2590
+} | ConvertTo-Json
+
+$resposta = Invoke-RestMethod `
+    -Uri "http://localhost:8080/transactions" `
+    -Method Post `
+    -ContentType "application/json" `
+    -Body $body
+```
+
+A API retornou o identificador da transação, a categoria, a descrição, o valor persistido e as datas `createdAt` e `updatedAt`. No retorno observado, o valor foi apresentado como `25.9` (R$ 25,90).
+
+### Resumo financeiro
+
+A consulta `GET /transactions/summary` foi executada com sucesso e retornou os seguintes dados no teste:
+
+| Campo | Resultado |
+| --- | ---: |
+| Quantidade de transações | 3 |
+| Valor total | 77,7 |
+| GROCERIES | 77,7 |
+
+Exemplo de chamada:
+
+```powershell
+Invoke-RestMethod `
+    -Uri "http://localhost:8080/transactions/summary" `
+    -Method Get |
+    ConvertTo-Json -Depth 5
+```
+
+Essas verificações demonstram a comunicação entre a API Spring Boot e o MySQL em container, além do funcionamento dos endpoints de cadastro e consolidação financeira.
