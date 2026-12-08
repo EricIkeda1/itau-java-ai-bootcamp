@@ -200,16 +200,16 @@ A suíte inclui testes unitários para regras de cadastro, cálculo do resumo fi
 
 ## Módulos da trilha
 
-- [00 - Domain Driven Design](00-domain-driven-design/README.md) — fundamentos de DDD e modelagem de domínio.
-- [01 - Spring Web](01-spring-web/README.md) — APIs REST com Spring Web e documentação.
-- [02 - Spring Data](02-spring-data/README.md) — persistência e integração com bancos de dados.
-- [03 - Spring Security](03-spring-security/README.md) — autenticação e autorização.
-- [04 - Spring Cloud OpenFeign](04-spring-cloud-openfeign/README.md) — integração com serviços externos.
-- [05 - Spring AI](05-spring-ai/README.md) — projeto de controle financeiro com IA, áudio e *tool calling*.
+- [00 - Domain Driven Design](00-domain-driven-design/README.md) - fundamentos de DDD e modelagem de domínio.
+- [01 - Spring Web](01-spring-web/README.md) - APIs REST com Spring Web e documentação.
+- [02 - Spring Data](02-spring-data/README.md) - persistência e integração com bancos de dados.
+- [03 - Spring Security](03-spring-security/README.md) - autenticação e autorização.
+- [04 - Spring Cloud OpenFeign](04-spring-cloud-openfeign/README.md) - integração com serviços externos.
+- [05 - Spring AI](05-spring-ai/README.md) - projeto de controle financeiro com IA, áudio e *tool calling*.
 
 ## Referências
 
-- [Spring Boot — documentação oficial](https://docs.spring.io/spring-boot/index.html)
-- [Spring AI — documentação oficial](https://docs.spring.io/spring-ai/reference/index.html)
+- [Spring Boot - documentação oficial](https://docs.spring.io/spring-boot/index.html)
+- [Spring AI - documentação oficial](https://docs.spring.io/spring-ai/reference/index.html)
 - [OpenAI Platform](https://platform.openai.com/)
 - [Projeto base da trilha DIO](https://github.com/digitalinnovationone/dio-spring-boot-learning-track)
